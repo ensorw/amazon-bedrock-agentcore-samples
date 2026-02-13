@@ -6,7 +6,6 @@ import os
 import time
 import json
 import boto3
-import random
 import logging
 import threading
 import tempfile
@@ -14,6 +13,10 @@ import html
 import ast
 import concurrent.futures
 import atexit
+
+from strands import Agent, tool
+from strands.models import BedrockModel
+from bedrock_agentcore.runtime import BedrockAgentCoreApp
 
 
 def sanitize_task_id(task_id):
@@ -153,7 +156,7 @@ def validate_s3_bucket_access(bucket_name: str) -> bool:
         return True
     except Exception as e:
         raise ValueError(
-            f"S3 bucket access denied or bucket doesn't exist: {bucket_name}"
+            f"S3 bucket access denied or bucket doesn't exist: {bucket_name}. Error: {e}"
         )
 
 
@@ -181,10 +184,6 @@ def cleanup_executor():
 
 
 atexit.register(cleanup_executor)
-
-from strands import Agent, tool
-from strands_tools import file_write, file_read, shell
-from strands.models import BedrockModel
 
 # Code Security Validation
 DANGEROUS_IMPORTS = {
@@ -280,14 +279,6 @@ def validate_generated_code(code: str) -> tuple[bool, str]:
 sonnet = BedrockModel(model_id="us.anthropic.claude-sonnet-4-20250514-v1:0")
 
 haiku = BedrockModel(model_id="us.anthropic.claude-haiku-4-5-20251001-v1:0")
-
-from bedrock_agentcore.runtime import BedrockAgentCoreApp
-from bedrock_agentcore.runtime.models import PingStatus
-import boto3
-import json
-import time
-import logging
-from typing import Optional
 
 
 class CodeInterpreterClient:
@@ -959,8 +950,6 @@ def get_task_results(task_id: str):
 @tool(name="get_task_status", description=("Get the status of the running tasks"))
 def get_task_status():
     """Get status of running tasks"""
-    import os
-
     # Get task info
     task_info = app.get_async_task_info()
     logging.debug(task_info)

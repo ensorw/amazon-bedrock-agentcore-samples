@@ -6,7 +6,6 @@ import json
 import time
 import logging
 import yaml
-import os
 import uuid
 from datetime import datetime
 from boto3.session import Session
@@ -174,7 +173,6 @@ class SecureCodeInterpreter:
     def create_restricted_execution_role(self, role_name: str) -> str:
         """Create IAM role with minimal S3 permissions for specific buckets only."""
         iam_client = boto3.client("iam")
-        account_id = boto3.client("sts").get_caller_identity()["Account"]
 
         # Create trust policy for CodeInterpreter
         trust_policy = {
@@ -257,7 +255,7 @@ class SecureCodeInterpreter:
 
             self.code_interpreter_id = response["codeInterpreterId"]
             logging.info(f"Created secure CodeInterpreter: {self.code_interpreter_id}")
-            logging.info(f"Network mode: SANDBOX (no internet access)")
+            logging.info("Network mode: SANDBOX (no internet access)")
             logging.info(f"S3 access limited to buckets: {self.allowed_s3_buckets}")
 
             return self.code_interpreter_id
